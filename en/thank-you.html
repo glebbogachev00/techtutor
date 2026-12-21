@@ -134,6 +134,11 @@
     </div>
   </header>
 
+  <script>
+    // This page tells families the free courses are unlocked, so open the
+    // Roblox one here. Anyone who has not signed up still needs the code.
+    try { localStorage.setItem('tt-roblox-course-unlocked', 'true'); } catch (e) { /* storage blocked */ }
+  </script>
   <script src="../js/trial-times.js" defer></script>
   <script src="../js/site.js" defer></script>
   <script src="../js/app.js" defer></script>
