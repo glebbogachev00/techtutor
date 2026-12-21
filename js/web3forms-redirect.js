@@ -1,111 +1,155 @@
-// Web3Forms redirect handler
-// Handles form submission and redirects to thank-you page
-// Works for both local testing and production
+// Trial forms: save the family's details, then send them on to pick a time.
+//
+// Each submission goes to two places at once. The admin app saves the lead and
+// emails the family; Web3Forms emails the team. Either one is enough for us to
+// reach them, so the form only fails when both do.
+(function () {
+  'use strict';
 
-// The admin app's booking intake. It accepts this as a "lead": a parent who
-// has asked for a trial but has not picked a slot yet, which is exactly what
-// the homepage form collects.
-const ADMIN_BOOKING_ENDPOINT = 'https://admin.techtutor.academy/api/schedule/book';
+  const ADMIN_BOOKING_ENDPOINT = 'https://admin.techtutor.academy/api/schedule/book';
+  const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+  // js/trial-times.js reads this on the next page. It stays in this browser
+  // tab, so nothing about the family ever goes into a URL.
+  const LEAD_KEY = 'tt_lead';
 
-function sendToAdminBookings(formData) {
-  const parentName = formData.get('parent_name');
-  const contact    = formData.get('contact') || formData.get('email');
-  if (!parentName || !contact) return;   // not the trial form
-
-  fetch(ADMIN_BOOKING_ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      bookingType: 'lead',
-      parentName: String(parentName).trim(),
-      contact:    String(contact).trim(),
-      childAge:   formData.get('child_age') || null,
-      source:     formData.get('source_page') || window.location.pathname,
-    }),
-  }).catch((error) => {
-    // Never surface this to the parent — Web3Forms is still the path that
-    // decides whether their submission succeeded.
-    console.error('Admin bookings sync failed:', error);
-  });
-}
-
-document.addEventListener('DOMContentLoaded', function() {
-  // Find all forms with Web3Forms action
-  const forms = document.querySelectorAll('form[action*="web3forms.com"]');
-
-  forms.forEach(form => {
-    form.addEventListener('submit', async function(e) {
-      e.preventDefault();
-
-      // Get form data
-      const formData = new FormData(form);
-      const redirectUrl = formData.get('redirect');
-
-      // The trial form asks for "email or Zalo/WhatsApp" in a single `contact`
-      // field. Web3Forms treats a field named `email` as the reply-to and
-      // validates it, so a phone number there could be rejected. Send `email`
-      // only when the value actually looks like an address: addresses keep a
-      // working reply-to, phone numbers still submit cleanly.
-      const contact = formData.get('contact');
-      if (contact && !formData.get('email') && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(contact).trim())) {
-        formData.append('email', String(contact).trim());
+  const vi = (document.documentElement.lang || '').toLowerCase().startsWith('vi');
+  const TEXT = vi
+    ? {
+        sending: 'Đang gửi…',
+        failed: 'Chưa gửi được. Bạn vui lòng thử lại, hoặc nhắn Zalo cho chúng tôi: 0902 776 753.',
       }
-
-      // Show progress and block a second press. Without this the button looks
-      // dead while the request is in flight, and people submit twice.
-      const submitBtn = form.querySelector('[type="submit"]');
-      const originalLabel = submitBtn ? submitBtn.textContent : null;
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Sending…';
-        submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
-      }
-
-      const restoreButton = () => {
-        if (!submitBtn) return;
-        submitBtn.disabled = false;
-        submitBtn.textContent = originalLabel;
-        submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+    : {
+        sending: 'Sending…',
+        failed: 'That did not go through. Please try again, or message us on Zalo or WhatsApp.',
       };
 
-      // Also drop the enquiry into the admin bookings list. Kept separate from
-      // the Web3Forms call on purpose: this is the newer path, so if it fails
-      // the submission still goes through and the parent still sees success.
-      sendToAdminBookings(formData);
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-      // Submit to Web3Forms
-      try {
-        const response = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          body: formData
-        });
+  function newId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    const b = crypto.getRandomValues(new Uint8Array(16));
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    const h = Array.from(b, (n) => n.toString(16).padStart(2, '0')).join('');
+    return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+  }
 
-        const data = await response.json();
+  // True when the server says it has it. Never rejects.
+  async function post(url, options, timeoutMs, accepted) {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), timeoutMs);
+    try {
+      const response = await fetch(url, { method: 'POST', signal: abort.signal, ...options });
+      const data = await response.json();
+      if (response.ok && accepted(data)) return true;
+      console.error('Form not accepted by', url, data);
+    } catch (error) {
+      console.error('Form not sent to', url, error);
+    } finally {
+      clearTimeout(timer);
+    }
+    return false;
+  }
 
-        if (data.success) {
-          // Redirect to thank-you page
-          const targetPage = redirectUrl || 'thank-you.html';
+  function referralCode(data) {
+    if (data.get('referral_code')) return data.get('referral_code');
+    try {
+      const kept = sessionStorage.getItem('tt_ref');
+      if (kept) return kept;
+    } catch (e) { /* storage blocked */ }
+    return window.TechTutorReferral ? window.TechTutorReferral.get() : null;
+  }
 
-          // If redirect URL is already absolute (starts with /), use it directly
-          if (targetPage.startsWith('/')) {
-            window.location.href = targetPage;
-          } else {
-            // Construct absolute path based on current location for relative URLs
-            const currentPath = window.location.pathname;
-            const pathParts = currentPath.split('/').filter(part => part);
-            const localeFolder = pathParts[0]; // Gets 'vn', 'en', 'us', or 'in'
-            window.location.href = `/${localeFolder}/${targetPage}`;
-          }
-        } else {
-          console.error('Form submission failed:', data);
-          restoreButton();
-          alert('There was an error submitting the form. Please try again, or message us on Zalo/WhatsApp.');
-        }
-      } catch (error) {
-        console.error('Form submission error:', error);
-        restoreButton();
-        alert('Network error. Please try again, or message us on Zalo/WhatsApp.');
+  function saveLead(data, leadId) {
+    return post(ADMIN_BOOKING_ENDPOINT, {
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({
+        bookingType: 'lead',
+        leadId,
+        lang: vi ? 'vn' : 'en',
+        parentName: data.get('parent_name'),
+        contact: data.get('contact'),
+        email: data.get('email'),
+        childAge: data.get('child_age'),
+        source: data.get('source_page') || window.location.pathname,
+        referralCode: referralCode(data),
+      }),
+    }, 8000, (d) => d.ok);
+  }
+
+  function emailTeam(data) {
+    // Web3Forms uses a field named `email` as the reply-to and rejects anything
+    // else in it, so a phone number stays in `contact` only.
+    const contact = String(data.get('contact') || '').trim();
+    if (!data.get('email') && EMAIL.test(contact)) data.append('email', contact);
+    return post(WEB3FORMS_ENDPOINT, { body: data }, 15000, (d) => d.success);
+  }
+
+  function rememberLead(leadId) {
+    try {
+      if (leadId) sessionStorage.setItem(LEAD_KEY, JSON.stringify({ id: leadId }));
+      else sessionStorage.removeItem(LEAD_KEY);
+    } catch (e) { /* storage blocked: they still have the link in the email */ }
+  }
+
+  function nextPage(target) {
+    const page = target || 'thank-you.html';
+    if (page.startsWith('/')) return page;
+    const locale = window.location.pathname.split('/').filter(Boolean)[0];
+    return `/${locale}/${page}`;
+  }
+
+  function wire(form) {
+    const button = form.querySelector('[type="submit"]');
+    const label = button.textContent;
+    let leadId = newId();
+    let error = null;
+
+    const busy = (on) => {
+      button.disabled = on;
+      button.textContent = on ? TEXT.sending : label;
+      button.classList.toggle('opacity-70', on);
+      button.classList.toggle('cursor-not-allowed', on);
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (button.disabled) return;
+      busy(true);
+      if (error) error.remove();
+
+      const data = new FormData(form);
+      const saving = saveLead(data, leadId);
+      const [saved, emailed] = await Promise.all([saving, emailTeam(data)]);
+
+      if (!saved && !emailed) {
+        busy(false);
+        error = document.createElement('p');
+        error.setAttribute('role', 'alert');
+        error.className = 'mt-3 text-sm text-center text-red-700';
+        error.textContent = TEXT.failed;
+        button.insertAdjacentElement('afterend', error);
+        return;
       }
+
+      // The offer popup promises the free courses, so those come first there.
+      // Its time picker arrives by email instead.
+      const offer = data.get('source_page') === 'index-promo-popup';
+      rememberLead(saved && !offer ? leadId : null);
+      leadId = newId();
+      window.location.href = nextPage(data.get('redirect'));
     });
-  });
-});
+
+    // Coming back with the browser's Back button restores the page as it was
+    // left, which would be a dead "Sending…" button.
+    window.addEventListener('pageshow', (event) => { if (event.persisted) busy(false); });
+  }
+
+  function start() {
+    document.querySelectorAll('form[action*="web3forms.com"]').forEach(wire);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();

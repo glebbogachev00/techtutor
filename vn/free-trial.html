@@ -359,23 +359,21 @@
       <div class="max-w-2xl mx-auto">
         <div class="card">
           <h2 class="text-3xl font-bold text-ink mb-6 text-center">Điền Vào Biểu Mẫu Bên Dưới</h2>
-          <p class="text-gray-600 text-center mb-8">Chúng tôi sẽ liên hệ với bạn trong vòng 24 giờ để sắp xếp buổi học thử miễn phí vào thời gian phù hợp với bạn.</p>
+          <p class="text-gray-600 text-center mb-8">Cho chúng tôi biết cách liên hệ, rồi chọn giờ học phù hợp với bạn.</p>
 
           <form action="https://api.web3forms.com/submit" method="POST" class="space-y-4">
             <div>
-              <input type="text" name="parent_name" required class="w-full px-5 py-3 rounded-full border-2 border-gray-200 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition" placeholder="Nhập tên của bạn" />
+              <label for="trial-parent-name" class="block text-sm font-semibold text-gray-700 mb-1 ml-4">Tên phụ huynh</label>
+              <input id="trial-parent-name" type="text" name="parent_name" autocomplete="name" required class="w-full px-5 py-3 rounded-full border-2 border-gray-200 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition" />
             </div>
             <div>
-              <input type="text" name="child_name" required class="w-full px-5 py-3 rounded-full border-2 border-gray-200 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition" placeholder="Nhập tên con bạn" />
+              <label for="trial-contact" class="block text-sm font-semibold text-gray-700 mb-1 ml-4">Email hoặc Zalo / WhatsApp</label>
+              <input id="trial-contact" type="text" name="contact" autocomplete="email" required class="w-full px-5 py-3 rounded-full border-2 border-gray-200 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition" placeholder="Email hoặc số điện thoại" />
+              <p class="text-xs text-gray-500 mt-1 ml-4">Cách nào tiện nhất để chúng tôi liên hệ với bạn.</p>
             </div>
             <div>
-              <input type="number" name="child_age" min="5" max="18" required class="w-full px-5 py-3 rounded-full border-2 border-gray-200 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition" placeholder="Nhập tuổi" />
-            </div>
-            <div>
-              <input type="email" name="email" required class="w-full px-5 py-3 rounded-full border-2 border-gray-200 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition" placeholder="your.email@example.com" />
-            </div>
-            <div>
-              <input type="tel" name="phone" required class="w-full px-5 py-3 rounded-full border-2 border-gray-200 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition" placeholder="0902 776 753" />
+              <label for="trial-child-age" class="block text-sm font-semibold text-gray-700 mb-1 ml-4">Tuổi của con</label>
+              <input id="trial-child-age" type="number" name="child_age" min="5" max="18" inputmode="numeric" required class="w-full px-5 py-3 rounded-full border-2 border-gray-200 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition" />
             </div>
 
             <!-- Hidden Fields -->
@@ -390,7 +388,7 @@
               <button type="submit" class="btn-primary text-lg px-12 py-4">
                 Đặt Buổi Học Thử Miễn Phí →
               </button>
-              <p class="text-sm text-gray-500 mt-4">Chúng tôi sẽ phản hồi trong vòng 24 giờ để sắp xếp buổi học của bạn</p>
+              <p class="text-sm text-gray-500 mt-4">Không cần thẻ tín dụng. Không ràng buộc.</p>
             </div>
           </form>
         </div>
@@ -405,8 +403,8 @@
           <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style="background-color: rgba(25, 59, 146, 0.1);">
             <span class="text-3xl font-bold text-primary">1</span>
           </div>
-          <h3 class="text-xl font-bold text-ink mb-2">Chúng Tôi Liên Hệ Với Bạn</h3>
-          <p class="text-gray-600">Đội ngũ của chúng tôi sẽ liên hệ trong vòng 24 giờ để thảo luận về sở thích của con bạn và sắp xếp thời gian thuận tiện cho buổi học thử.</p>
+          <h3 class="text-xl font-bold text-ink mb-2">Bạn Chọn Giờ Học</h3>
+          <p class="text-gray-600">Chọn tối đa ba khung giờ phù hợp. Chúng tôi sẽ xác nhận một khung giờ trong vòng 24 giờ, qua email hoặc Zalo/WhatsApp.</p>
         </div>
         <div class="card text-center">
           <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style="background-color: rgba(44, 122, 123, 0.1);">
@@ -507,10 +505,6 @@
       </div>
     </div>
   </footer>
-
-  <!-- Mobile Menu JavaScript -->
-  <script>
-
 
   <!-- Language selection persistence -->
   <script>

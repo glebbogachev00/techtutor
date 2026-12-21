@@ -143,34 +143,48 @@
   function initStickyCTA() {
     // Position adjusted to not overlap with Tawk.to chat widget (bottom-right)
     // Chat widget is at bottom-right, so we put CTA at bottom-left
+    const vi = (document.documentElement.lang || '').toLowerCase().startsWith('vi');
+    const label = vi ? 'Học Thử Miễn Phí' : 'Book Free Trial';
+    const locale = window.location.pathname.split('/').filter(Boolean)[0];
+    const target = document.getElementById('trial')
+      ? '#trial'
+      : `/${/^(en|vn|in)$/.test(locale) ? locale : 'en'}/free-trial`;
     const stickyHTML = `
-      <div id="stickyCTA" class="fixed bottom-4 left-4 md:bottom-6 md:left-6 z-50 opacity-0 transform translate-y-4 transition-all duration-300">
-        <a href="#trial" class="flex items-center gap-2 md:gap-3 bg-primary hover:bg-primary-light text-white font-bold py-3 px-5 md:py-4 md:px-6 rounded-full shadow-2xl transition transform hover:scale-105">
+      <div id="stickyCTA" class="fixed bottom-4 left-4 md:bottom-6 md:left-6 z-50 opacity-0 pointer-events-none transform translate-y-4 transition-all duration-300">
+        <a href="${target}" class="flex items-center gap-2 md:gap-3 bg-primary hover:bg-primary-light text-white font-bold py-3 px-5 md:py-4 md:px-6 rounded-full shadow-2xl transition transform hover:scale-105">
           <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
           </svg>
-          <span>Book Free Trial</span>
+          <span>${label}</span>
         </a>
       </div>
     `;
 
     document.body.insertAdjacentHTML('beforeend', stickyHTML);
 
-    // Show/hide based on scroll position
-    window.addEventListener('scroll', () => {
-      const currentScroll = window.pageYOffset;
-      const stickyButton = document.getElementById('stickyCTA');
+    const stickyButton = document.getElementById('stickyCTA');
+    const trialForm = document.querySelector('form[action*="web3forms.com"]:not(#promoTrialForm)');
 
-      if (!stickyButton) return;
-
-      if (currentScroll > 500) {
-        stickyButton.classList.remove('opacity-0', 'translate-y-4');
-        stickyButton.classList.add('opacity-100', 'translate-y-0');
-      } else {
-        stickyButton.classList.add('opacity-0', 'translate-y-4');
-        stickyButton.classList.remove('opacity-100', 'translate-y-0');
+    // Shown once the visitor has scrolled past the top, and never while the
+    // trial form is on screen: on a phone it used to cover the submit button.
+    const update = () => {
+      let formOnScreen = false;
+      if (trialForm) {
+        const box = trialForm.getBoundingClientRect();
+        formOnScreen = box.top < window.innerHeight && box.bottom > 0;
       }
-    });
+      const show = window.pageYOffset > 500 && !formOnScreen;
+      stickyButton.classList.toggle('opacity-100', show);
+      stickyButton.classList.toggle('translate-y-0', show);
+      stickyButton.classList.toggle('opacity-0', !show);
+      stickyButton.classList.toggle('translate-y-4', !show);
+      stickyButton.classList.toggle('pointer-events-none', !show);
+      // Out of the tab order too, not just out of sight.
+      stickyButton.style.visibility = show ? 'visible' : 'hidden';
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
   }
 
   // ==========================================

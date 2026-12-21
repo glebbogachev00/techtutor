@@ -3,6 +3,11 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/free-trial",
+      "destination": "/en/free-trial",
+      "permanent": false
+    },
+    {
       "source": "/custom-courses",
       "destination": "/en/custom-courses",
       "permanent": false

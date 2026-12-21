@@ -330,23 +330,21 @@
       <div class="max-w-2xl mx-auto">
         <div class="card">
           <h2 class="text-3xl font-bold text-ink mb-6 text-center" data-i18n="form.title">Fill Out the Form Below</h2>
-          <p class="text-gray-600 text-center mb-8" data-i18n="form.subtitle">We'll contact you within 24 hours to schedule your free trial lesson at a time that works for you.</p>
+          <p class="text-gray-600 text-center mb-8" data-i18n="form.subtitle">Tell us how to reach you, then pick a time that suits you.</p>
 
           <form action="https://api.web3forms.com/submit" method="POST" class="space-y-4">
             <div>
-              <input type="text" name="parent_name" required class="w-full px-5 py-3 rounded-full border-2 border-gray-200 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition" data-i18n-placeholder="form.parent_name_placeholder" placeholder="Enter your name" />
+              <label for="trial-parent-name" class="block text-sm font-semibold text-gray-700 mb-1 ml-4">Parent name</label>
+              <input id="trial-parent-name" type="text" name="parent_name" autocomplete="name" required class="w-full px-5 py-3 rounded-full border-2 border-gray-200 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition" />
             </div>
             <div>
-              <input type="text" name="child_name" required class="w-full px-5 py-3 rounded-full border-2 border-gray-200 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition" data-i18n-placeholder="form.child_name_placeholder" placeholder="Enter your child's name" />
+              <label for="trial-contact" class="block text-sm font-semibold text-gray-700 mb-1 ml-4">Email or WhatsApp</label>
+              <input id="trial-contact" type="text" name="contact" autocomplete="email" required class="w-full px-5 py-3 rounded-full border-2 border-gray-200 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition" placeholder="Email or phone number" />
+              <p class="text-xs text-gray-500 mt-1 ml-4">Whichever is easiest for us to reach you on.</p>
             </div>
             <div>
-              <input type="number" name="child_age" min="5" max="18" required class="w-full px-5 py-3 rounded-full border-2 border-gray-200 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition" data-i18n-placeholder="form.age_placeholder" placeholder="Enter age" />
-            </div>
-            <div>
-              <input type="email" name="email" required class="w-full px-5 py-3 rounded-full border-2 border-gray-200 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition" data-i18n-placeholder="form.email_placeholder" placeholder="your.email@example.com" />
-            </div>
-            <div>
-              <input type="tel" name="phone" required class="w-full px-5 py-3 rounded-full border-2 border-gray-200 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition" data-i18n-placeholder="form.phone_placeholder" placeholder="+91 8619663455" />
+              <label for="trial-child-age" class="block text-sm font-semibold text-gray-700 mb-1 ml-4">Child's age</label>
+              <input id="trial-child-age" type="number" name="child_age" min="5" max="18" inputmode="numeric" required class="w-full px-5 py-3 rounded-full border-2 border-gray-200 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition" />
             </div>
 
             <!-- Hidden Fields -->
@@ -361,7 +359,7 @@
               <button type="submit" class="btn-primary text-lg px-12 py-4" data-i18n="form.submit">
                 Book My Free Trial Lesson →
               </button>
-              <p class="text-sm text-gray-500 mt-4" data-i18n="form.response_time">We'll respond within 24 hours to schedule your lesson</p>
+              <p class="text-sm text-gray-500 mt-4" data-i18n="form.response_time">No credit card. No obligation.</p>
             </div>
           </form>
         </div>
@@ -376,8 +374,8 @@
           <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style="background-color: rgba(25, 59, 146, 0.1);">
             <span class="text-3xl font-bold text-primary">1</span>
           </div>
-          <h3 class="text-xl font-bold text-ink mb-2" data-i18n="steps.step1.title">We Contact You</h3>
-          <p class="text-gray-600" data-i18n="steps.step1.desc">Our team will reach out within 24 hours to discuss your child's interests and schedule a convenient time for the trial lesson.</p>
+          <h3 class="text-xl font-bold text-ink mb-2" data-i18n="steps.step1.title">You Pick a Time</h3>
+          <p class="text-gray-600" data-i18n="steps.step1.desc">Choose up to three times that suit you. We confirm one within 24 hours, by email or WhatsApp.</p>
         </div>
         <div class="card text-center">
           <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style="background-color: rgba(44, 122, 123, 0.1);">
@@ -505,22 +503,12 @@
         'features.assessment.title': 'Personalized Assessment',
         'features.assessment.desc': "We'll evaluate your child's skills and interests to recommend the perfect program for their journey.",
         'form.title': 'Fill Out the Form Below',
-        'form.subtitle': "We'll contact you within 24 hours to schedule your free trial lesson at a time that works for you.",
-        'form.parent_name': 'Parent Name *',
-        'form.parent_name_placeholder': 'Enter your name',
-        'form.child_name': "Child's Name *",
-        'form.child_name_placeholder': "Enter your child's name",
-        'form.age': 'Age *',
-        'form.age_placeholder': 'Enter age',
-        'form.email': 'Parent Email *',
-        'form.email_placeholder': 'your.email@example.com',
-        'form.phone': 'Phone Number *',
-        'form.phone_placeholder': '+91 8619663455',
+        'form.subtitle': "Tell us how to reach you, then pick a time that suits you.",
         'form.submit': 'Book My Free Trial Lesson →',
-        'form.response_time': "We'll respond within 24 hours to schedule your lesson",
+        'form.response_time': "No credit card. No obligation.",
         'steps.title': 'What Happens Next?',
-        'steps.step1.title': 'We Contact You',
-        'steps.step1.desc': "Our team will reach out within 24 hours to discuss your child's interests and schedule a convenient time for the trial lesson.",
+        'steps.step1.title': "You Pick a Time",
+        'steps.step1.desc': "Choose up to three times that suit you. We confirm one within 24 hours, by email or WhatsApp.",
         'steps.step2.title': 'Attend Your Trial',
         'steps.step2.desc': "Your child attends a full 60-minute lesson online. They'll work on a small project and experience our teaching style firsthand.",
         'steps.step3.title': "Decide If It's Right",
@@ -551,22 +539,12 @@
         'features.assessment.title': 'Đánh Giá Cá Nhân Hóa',
         'features.assessment.desc': 'Chúng tôi sẽ đánh giá kỹ năng và sở thích của con bạn để giới thiệu chương trình hoàn hảo cho hành trình của các em.',
         'form.title': 'Điền Mẫu Đơn Dưới Đây',
-        'form.subtitle': 'Chúng tôi sẽ liên hệ với bạn trong vòng 24 giờ để sắp xếp buổi học thử miễn phí vào thời gian phù hợp với bạn.',
-        'form.parent_name': 'Tên Phụ Huynh *',
-        'form.parent_name_placeholder': 'Nhập tên của bạn',
-        'form.child_name': 'Tên Con *',
-        'form.child_name_placeholder': 'Nhập tên con bạn',
-        'form.age': 'Tuổi *',
-        'form.age_placeholder': 'Nhập tuổi',
-        'form.email': 'Email Phụ Huynh *',
-        'form.email_placeholder': 'email.cua.ban@example.com',
-        'form.phone': 'Số Điện Thoại *',
-        'form.phone_placeholder': '+91 8619663455',
+        'form.subtitle': "Cho chúng tôi biết cách liên hệ, rồi chọn giờ học phù hợp với bạn.",
         'form.submit': 'Đặt Lịch Học Thử Miễn Phí →',
-        'form.response_time': 'Chúng tôi sẽ phản hồi trong vòng 24 giờ để sắp xếp buổi học',
+        'form.response_time': "Không cần thẻ tín dụng. Không ràng buộc.",
         'steps.title': 'Điều Gì Sẽ Xảy Ra Tiếp Theo?',
-        'steps.step1.title': 'Chúng Tôi Liên Hệ Bạn',
-        'steps.step1.desc': 'Đội ngũ của chúng tôi sẽ liên hệ trong vòng 24 giờ để thảo luận về sở thích của con bạn và sắp xếp thời gian thuận tiện cho buổi học thử.',
+        'steps.step1.title': "Bạn Chọn Giờ Học",
+        'steps.step1.desc': "Chọn tối đa ba khung giờ phù hợp. Chúng tôi sẽ xác nhận một khung giờ trong vòng 24 giờ, qua email hoặc Zalo/WhatsApp.",
         'steps.step2.title': 'Tham Gia Học Thử',
         'steps.step2.desc': 'Con bạn sẽ tham gia buổi học 60 phút trực tuyến đầy đủ. Các em sẽ làm việc trên một dự án nhỏ và trải nghiệm phong cách giảng dạy của chúng tôi trực tiếp.',
         'steps.step3.title': 'Quyết Định Có Phù Hợp Không',
