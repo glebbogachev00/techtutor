@@ -67,7 +67,7 @@ Every program is 24 lessons across 3 progressive levels, 90-minute live sessions
 ## Key facts about TechTutor Academy
 - 6+ years of experience in tech education
 - 200+ students taught; 4,000+ lessons delivered
-- 80-90% student retention in the site copy; 90%+ student retention on the stats card
+- 80-90% student retention
 - 5-star rated (50 reviews in schema.org AggregateRating)
 - Programs are 24-lesson bundles; every student completes 6 real projects + a portfolio
 - Expert instructors with Bachelor's degrees in CS/IT/Software Engineering
