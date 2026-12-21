@@ -23,8 +23,6 @@
         failed: 'That did not go through. Please try again, or message us on Zalo or WhatsApp.',
       };
 
-  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
   function newId() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
     const b = crypto.getRandomValues(new Uint8Array(16));
@@ -69,8 +67,8 @@
         leadId,
         lang: vi ? 'vn' : 'en',
         parentName: data.get('parent_name'),
-        contact: data.get('contact'),
         email: data.get('email'),
+        phone: data.get('phone'),
         childAge: data.get('child_age'),
         source: data.get('source_page') || window.location.pathname,
         referralCode: referralCode(data),
@@ -79,10 +77,6 @@
   }
 
   function emailTeam(data) {
-    // Web3Forms uses a field named `email` as the reply-to and rejects anything
-    // else in it, so a phone number stays in `contact` only.
-    const contact = String(data.get('contact') || '').trim();
-    if (!data.get('email') && EMAIL.test(contact)) data.append('email', contact);
     return post(WEB3FORMS_ENDPOINT, { body: data }, 15000, (d) => d.success);
   }
 
